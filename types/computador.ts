@@ -1,5 +1,5 @@
 export interface Computador {
-  id: string;
+  id: string | number;
   marca: string;
   modelo: string;
 }

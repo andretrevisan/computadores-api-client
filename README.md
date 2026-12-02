@@ -28,7 +28,7 @@ https://6afe2fc83a0e70bc8d532dd2.mockapi.io/frontend/api/computador
 
 - React 19
 - Next.js 16
-- Tailwind CSS 4
+- Tailwind CSS
 - shadcn/ui (base-nova)
 - Lucide React
 - TypeScript

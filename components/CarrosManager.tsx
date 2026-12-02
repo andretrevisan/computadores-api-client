@@ -41,6 +41,7 @@ export function CarrosManager() {
   const [computadores, setComputadores] = useState<Computador[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
+  const [erroSalvar, setErroSalvar] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -85,6 +86,7 @@ export function CarrosManager() {
     setComputadorEditando(null);
     setMarca("");
     setModelo("");
+    setErroSalvar(null);
     setModalOpen(true);
   }
 
@@ -92,6 +94,7 @@ export function CarrosManager() {
     setComputadorEditando(computador);
     setMarca(computador.marca);
     setModelo(computador.modelo);
+    setErroSalvar(null);
     setModalOpen(true);
   }
 
@@ -103,11 +106,12 @@ export function CarrosManager() {
 
     try {
       setSubmitting(true);
+      setErroSalvar(null);
       if (computadorEditando) {
         const atualizado = await computadorService.atualizar(computadorEditando.id, payload);
         setComputadores((prev) =>
           prev.map((computador) =>
-            computador.id === atualizado.id ? atualizado : computador
+            String(computador.id) === String(atualizado.id) ? atualizado : computador
           )
         );
       } else {
@@ -117,12 +121,17 @@ export function CarrosManager() {
       setModalOpen(false);
     } catch (error) {
       console.error("Erro ao salvar computador:", error);
+      setErroSalvar(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível salvar o computador. Tente novamente."
+      );
     } finally {
       setSubmitting(false);
     }
   }
 
-  async function handleExcluir(id: string) {
+  async function handleExcluir(id: Computador["id"]) {
     if (!confirm("Deseja realmente excluir este computador?")) return;
 
     try {
@@ -303,6 +312,12 @@ export function CarrosManager() {
                 : "Cadastrar Novo Computador"}
             </DialogTitle>
           </DialogHeader>
+
+          {erroSalvar && (
+            <p role="alert" className="text-sm font-medium text-red-700">
+              {erroSalvar}
+            </p>
+          )}
 
           <form onSubmit={handleSalvar} className="space-y-4">
             <div className="space-y-2">

@@ -36,17 +36,22 @@ export const computadorService = {
     return response.json();
   },
 
-  async atualizar(id: string, dados: ComputadorInput): Promise<Computador> {
+  async atualizar(id: Computador["id"], dados: ComputadorInput): Promise<Computador> {
     const response = await fetch(`${BASE_URL}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(dados),
     });
-    if (!response.ok) throw new Error("Erro ao atualizar computador");
+    if (response.status === 404) {
+      throw new Error(`Computador com ID ${id} não encontrado na API.`);
+    }
+    if (!response.ok) {
+      throw new Error(`Erro ao atualizar computador (HTTP ${response.status}).`);
+    }
     return response.json();
   },
 
-  async excluir(id: string): Promise<void> {
+  async excluir(id: Computador["id"]): Promise<void> {
     const response = await fetch(`${BASE_URL}/${id}`, {
       method: "DELETE",
     });
